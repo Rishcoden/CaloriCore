@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CaloriCore — Login</title>
+<link rel="stylesheet" href="index.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+ </style>
+</head>
+<body>
+
+<div id="loginPage">
+  <div class="login-card">
+    <div class="login-top">
+      <div class="login-logo">Calori<span>Core</span></div>
+      <div class="login-sub">Activity &amp; Nutrition Tracker</div>
+    </div>
+    <div id="offlineBanner">⚠️ No internet connection — please check your network</div>
+    <div class="login-body">
+      <div class="lf">
+        <label>Username</label>
+        <div class="lf-wrap">
+          <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username"/>
+        </div>
+      </div>
+      <div class="lf">
+        <label>Password</label>
+        <div class="lf-wrap">
+          <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password"/>
+          <button class="eye-btn" id="eyeBtn" onclick="toggleEye()" type="button">👁</button>
+        </div>
+      </div>
+      <button class="btn-login" id="loginBtn" onclick="handleLogin()">
+        <div class="spinner-sm"></div>
+        <span class="btn-text">LOGIN</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<div id="errorModal">
+  <div class="modal-box">
+    <div class="modal-icon">❌</div>
+    <div class="modal-title">Login Failed</div>
+    <div class="modal-msg" id="modalMsg">Incorrect username or password.</div>
+    <button class="btn-modal-close" onclick="closeModal()">Try Again</button>
+  </div>
+</div>
+
+
+<div id="app">
+  <header>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div class="pulse-dot"></div>
+      <div class="logo">Calori<span>Core</span></div>
+    </div>
+    <div class="header-right">
+      <div class="user-chip">👤 &nbsp;<strong id="loggedUser">—</strong></div>
+      <div class="date-badge" id="liveClock">--:--:--</div>
+      <button class="btn-logout" onclick="handleLogout()">⏻ Logout</button>
+    </div>
+  </header>
+
+  <div class="date-bar">
+    <label>View Date</label>
+    <input type="date" id="dateInput"/>
+    <button class="btn-refresh" onclick="loadAll()">↻ Refresh</button>
+    <div class="spinner" id="spinner"></div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card green"><div class="stat-label">Calories Consumed</div><div class="stat-value" id="statConsumed">0</div><div class="stat-unit">KCAL TODAY</div></div>
+    <div class="stat-card fire"><div class="stat-label">Calories Burned</div><div class="stat-value" id="statBurned">0</div><div class="stat-unit">KCAL TODAY</div></div>
+    <div class="stat-card blue"><div class="stat-label">Activities Logged</div><div class="stat-value" id="statActivities">0</div><div class="stat-unit">SESSIONS</div></div>
+    <div class="stat-card purple"><div class="stat-label">Meals Logged</div><div class="stat-value" id="statMeals">0</div><div class="stat-unit">ENTRIES</div></div>
+  </div>
+
+  <div class="balance-bar">
+    <div><div class="balance-label">Net Calorie Balance</div><div style="font-size:.75rem;color:var(--muted);margin-top:2px;">consumed − burned</div></div>
+    <div class="balance-track"><div class="balance-fill" id="balanceFill" style="width:0%;background:var(--neon);"></div></div>
+    <div class="balance-value" id="balanceValue" style="color:var(--neon)">0 kcal</div>
+  </div>
+
+  <main>
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><div class="panel-icon icon-green">🏃</div>Activities</div></div>
+      <div class="form-body">
+        <div class="form-row">
+          <div class="field"><label>Activity Name</label><input type="text" id="actName" placeholder="e.g. Running"/></div>
+          <div class="field"><label>Duration (mins)</label><input type="number" id="actDuration" placeholder="30"/></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Calories Burned</label><input type="number" id="actCalories" placeholder="300"/></div>
+          <div class="field"><label>Date</label><input type="date" id="actDate"/></div>
+        </div>
+        <button class="btn-submit btn-green" onclick="addActivity()">+ Log Activity</button>
+      </div>
+      <div class="list-body" id="activityList"><div class="empty"><div class="empty-icon">🏋️</div>No activities yet</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><div class="panel-icon icon-fire">🥗</div>Food Log</div></div>
+      <div class="form-body">
+        <div class="form-row">
+          <div class="field"><label>Food Name</label><input type="text" id="foodName" placeholder="e.g. Oats"/></div>
+          <div class="field"><label>Calories (kcal)</label><input type="number" id="foodCalories" placeholder="350"/></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Protein (g)</label><input type="number" id="foodProtein" placeholder="12"/></div>
+          <div class="field"><label>Carbs (g)</label><input type="number" id="foodCarbs" placeholder="60"/></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Fats (g)</label><input type="number" id="foodFats" placeholder="5"/></div>
+          <div class="field"><label>Date</label><input type="date" id="foodDate"/></div>
+        </div>
+        <button class="btn-submit btn-fire" onclick="addFood()">+ Log Food</button>
+      </div>
+      <div class="macros" id="macroRow" style="display:none;">
+        <div class="macro-chip"><div class="val" id="mProtein">0g</div><div class="lbl">Protein</div></div>
+        <div class="macro-chip"><div class="val" id="mCarbs">0g</div><div class="lbl">Carbs</div></div>
+        <div class="macro-chip"><div class="val" id="mFats">0g</div><div class="lbl">Fats</div></div>
+      </div>
+      <div class="list-body" id="foodList"><div class="empty"><div class="empty-icon">🍽️</div>No meals logged yet</div></div>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBuY1_d_2hUbhn8ZTC0H2OrohjCHGJ1LgY",
+  authDomain: "kaarthiktest-7a8b1.firebaseapp.com",
+  projectId: "kaarthiktest-7a8b1",
+  storageBucket: "kaarthiktest-7a8b1.firebasestorage.app",
+  messagingSenderId: "760256562636",
+  appId: "1:760256562636:web:b454b051fb432f5bef8969"
+};
+
+const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+const db  = getFirestore(app);
+
+
+const ob = document.getElementById('offlineBanner');
+window.addEventListener('online',  () => ob.classList.remove('show'));
+window.addEventListener('offline', () => ob.classList.add('show'));
+if (!navigator.onLine) ob.classList.add('show');
+
+
+window.toggleEye = () => {
+  const i = document.getElementById('loginPass');
+  const b = document.getElementById('eyeBtn');
+  i.type = i.type === 'password' ? 'text' : 'password';
+  b.textContent = i.type === 'password' ? '👁' : '🙈';
+};
+
+
+['loginUser','loginPass'].forEach(id =>
+  document.getElementById(id).addEventListener('keydown', e => { if(e.key==='Enter') window.handleLogin(); })
+);
+
+window.closeModal = () => document.getElementById('errorModal').classList.remove('show');
+
+
+window.handleLogin = async () => {
+  if (!navigator.onLine) {
+    document.getElementById('modalMsg').textContent = 'No internet. Please connect and try again.';
+    document.getElementById('errorModal').classList.add('show');
+    return;
+  }
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  if (!username || !password) {
+    if(!username){ const el=document.getElementById('loginUser'); el.classList.add('shake'); setTimeout(()=>el.classList.remove('shake'),400); }
+    if(!password){ const el=document.getElementById('loginPass'); el.classList.add('shake'); setTimeout(()=>el.classList.remove('shake'),400); }
+    return;
+  }
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true; btn.classList.add('loading');
+  try {
+    let role = null;
+    const adminSnap = await getDocs(collection(db,'admin'));
+    adminSnap.forEach(doc => { const d=doc.data(); if(d.username===username&&d.password===password) role='admin'; });
+    if (!role) {
+      const stuSnap = await getDocs(collection(db,'student'));
+      stuSnap.forEach(doc => { const d=doc.data(); if(d.username===username&&d.password===password) role='student'; });
+    }
+    if (!role) throw new Error('invalid');
+    sessionStorage.setItem('loggedIn','true');
+    sessionStorage.setItem('username', username);
+    sessionStorage.setItem('role', role);
+    showApp(username);
+  } catch(err) {
+    document.getElementById('modalMsg').textContent =
+      err.message==='invalid' ? 'Incorrect username or password.' : 'Connection error. Please try again.';
+    document.getElementById('errorModal').classList.add('show');
+  } finally {
+    btn.disabled = false; btn.classList.remove('loading');
+  }
+};
+
+function showApp(username) {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('loggedUser').textContent = username;
+  document.title = 'CaloriCore — Dashboard';
+  const today = new Date().toISOString().split('T')[0];
+  ['dateInput','actDate','foodDate'].forEach(id => document.getElementById(id).value = today);
+  setInterval(() => {
+    document.getElementById('liveClock').textContent =
+      new Date().toLocaleTimeString('en-IN',{hour12:false});
+  }, 1000);
+  window.loadAll();
+}
+
+window.handleLogout = () => {
+  sessionStorage.clear();
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.title = 'CaloriCore — Login';
+};
+
+
+if (sessionStorage.getItem('loggedIn') === 'true') {
+  showApp(sessionStorage.getItem('username') || 'User');
+}
+</script>
+
+
+<script>
+const API = 'http://localhost:8081';
+
+function toast(msg, isError=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show'+(isError?' error':'');
+  setTimeout(()=>t.className='', 3000);
+}
+function setLoading(on){ document.getElementById('spinner').style.display=on?'block':'none'; }
+function animateNumber(el, target) {
+  const start=parseFloat(el.textContent)||0, dur=600, t0=performance.now();
+  const go=now=>{ const p=Math.min((now-t0)/dur,1),e=1-Math.pow(1-p,3); el.textContent=Math.round(start+(target-start)*e); if(p<1)requestAnimationFrame(go); };
+  requestAnimationFrame(go);
+}
+window.loadAll = async function() {
+  const date = document.getElementById('dateInput').value;
+  setLoading(true);
+  try { await Promise.all([loadActivities(date),loadFoods(date)]); await loadStats(date); }
+  finally { setLoading(false); }
+};
+async function loadActivities(date) {
+  try {
+    const data = await fetch(`${API}/api/activities/by-date?date=${date}`).then(r=>r.json());
+    renderActivities(data); document.getElementById('statActivities').textContent=data.length;
+  } catch(e){ toast('Could not reach API on :8081',true); }
+}
+async function loadFoods(date) {
+  try {
+    const data = await fetch(`${API}/api/food/by-date?date=${date}`).then(r=>r.json());
+    renderFoods(data); document.getElementById('statMeals').textContent=data.length;
+    if(data.length>0){
+      document.getElementById('mProtein').textContent=data.reduce((s,f)=>s+f.protein,0).toFixed(1)+'g';
+      document.getElementById('mCarbs').textContent=data.reduce((s,f)=>s+f.carbs,0).toFixed(1)+'g';
+      document.getElementById('mFats').textContent=data.reduce((s,f)=>s+f.fats,0).toFixed(1)+'g';
+      document.getElementById('macroRow').style.display='flex';
+    } else document.getElementById('macroRow').style.display='none';
+  } catch(e){}
+}
+async function loadStats(date) {
+  try {
+    const [burned, summary] = await Promise.all([
+      fetch(`${API}/api/activities/calories-burned?date=${date}`).then(r=>r.json()),
+      fetch(`${API}/api/food/summary?date=${date}`).then(r=>r.json())
+    ]);
+    const consumed = summary.totalCaloriesConsumed||0;
+    animateNumber(document.getElementById('statConsumed'),Math.round(consumed));
+    animateNumber(document.getElementById('statBurned'),Math.round(burned));
+    const net=consumed-burned;
+    document.getElementById('balanceValue').textContent=(net>=0?'+':'')+Math.round(net)+' kcal';
+    document.getElementById('balanceValue').style.color=net>0?'var(--fire)':'var(--neon)';
+    document.getElementById('balanceFill').style.width=Math.min(Math.abs(net)/3000*100,100)+'%';
+    document.getElementById('balanceFill').style.background=net>0?'linear-gradient(90deg,var(--fire),#ffb347)':'linear-gradient(90deg,var(--neon),var(--neon2))';
+  } catch(e){}
+}
+function renderActivities(items){
+  const el=document.getElementById('activityList');
+  if(!items.length){el.innerHTML='<div class="empty"><div class="empty-icon">🏋️</div>No activities for this date</div>';return;}
+  el.innerHTML=items.map((a,i)=>`<div class="list-item" style="animation-delay:${i*.05}s"><div class="item-info"><div class="item-name">${a.activityName}</div><div class="item-meta">⏱ ${a.durationMinutes} min &nbsp;|&nbsp; 📅 ${a.date}</div></div><div class="item-right"><div class="item-cal cal-green">${a.caloriesBurned}<span style="font-size:.7rem;color:var(--muted);font-family:'DM Sans',sans-serif"> kcal</span></div><button class="btn-delete" onclick="deleteActivity(${a.id})">✕</button></div></div>`).join('');
+}
+function renderFoods(items){
+  const el=document.getElementById('foodList');
+  if(!items.length){el.innerHTML='<div class="empty"><div class="empty-icon">🍽️</div>No meals for this date</div>';return;}
+  el.innerHTML=items.map((f,i)=>`<div class="list-item" style="animation-delay:${i*.05}s"><div class="item-info"><div class="item-name">${f.foodName}</div><div class="item-meta">P:${f.protein}g C:${f.carbs}g F:${f.fats}g &nbsp;|&nbsp; 📅 ${f.date}</div></div><div class="item-right"><div class="item-cal cal-fire">${f.calories}<span style="font-size:.7rem;color:var(--muted);font-family:'DM Sans',sans-serif"> kcal</span></div><button class="btn-delete" onclick="deleteFood(${f.id})">✕</button></div></div>`).join('');
+}
+window.addActivity = async function(){
+  const name=document.getElementById('actName').value.trim(), dur=document.getElementById('actDuration').value, cal=document.getElementById('actCalories').value, date=document.getElementById('actDate').value;
+  if(!name||!dur||!cal||!date){toast('Fill in all activity fields',true);return;}
+  try{
+    const res=await fetch(`${API}/api/activities`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({activityName:name,durationMinutes:parseInt(dur),caloriesBurned:parseFloat(cal),date})});
+    if(res.ok){toast('✅ Activity logged!');['actName','actDuration','actCalories'].forEach(id=>document.getElementById(id).value='');loadAll();}
+  }catch(e){toast('Failed to connect to API',true);}
+};
+window.addFood = async function(){
+  const name=document.getElementById('foodName').value.trim(), cal=document.getElementById('foodCalories').value, p=document.getElementById('foodProtein').value, c=document.getElementById('foodCarbs').value, f=document.getElementById('foodFats').value, date=document.getElementById('foodDate').value;
+  if(!name||!cal||!date){toast('Fill in food name, calories and date',true);return;}
+  try{
+    const res=await fetch(`${API}/api/food`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({foodName:name,calories:parseFloat(cal),protein:parseFloat(p||0),carbs:parseFloat(c||0),fats:parseFloat(f||0),date})});
+    if(res.ok){toast('🥗 Meal logged!');['foodName','foodCalories','foodProtein','foodCarbs','foodFats'].forEach(id=>document.getElementById(id).value='');loadAll();}
+  }catch(e){toast('Failed to connect to API',true);}
+};
+window.deleteActivity = async function(id){
+  try{await fetch(`${API}/api/activities/${id}`,{method:'DELETE'});toast('Activity removed');loadAll();}catch(e){toast('Failed',true);}
+};
+window.deleteFood = async function(id){
+  try{await fetch(`${API}/api/food/${id}`,{method:'DELETE'});toast('Meal removed');loadAll();}catch(e){toast('Failed',true);}
+};
+</script>
+</body>
+</html>
